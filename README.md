@@ -40,7 +40,7 @@ Data/control flow:
 4. `bridge_top` ties the above together and signals completion back to the AHB master (HREADY)
 
 ```
-<img width="940" height="233" alt="image" src="https://github.com/user-attachments/assets/3c3ff46a-eb58-46bc-b815-19637fc286f7" />
+<img width="940" height="233" alt="image" src="https://github.com/user-attachments/assets/ffa2a089-9945-4daa-86a7-8017b6757c9a" />
 
 ```
 
@@ -55,17 +55,28 @@ Data/control flow:
 
 ## Results
 
-- Functional verification: directed read and write transactions passing in simulation
-- Synthesis: design successfully synthesized in Vivado
-- [Add: utilization report — LUTs/FFs used, if available]
-- [Add: max frequency / timing summary from the synthesis report, if available]
+- **Functional verification**: directed read and write transactions passing in simulation
+- **Synthesis**: completed successfully with 0 errors, 0 critical warnings, 7 warnings (Vivado 2025.1, target part `xc7a35tcpg236-1`, Artix-7)
+- **Resource utilization** (post-synthesis cell usage):
+
+| Resource | Count |
+|---|---|
+| Total cells | 350 |
+| Flip-flops (FDCE + FDPE + FDRE) | 136 |
+| LUTs (LUT1–LUT6) | 9 |
+| Input buffers (IBUF) | 102 |
+| Output buffers (OBUF) | 102 |
+| Global clock buffer (BUFG) | 1 |
+
+- **Timing**: no timing constraints (XDC) were applied for this run, so no max-frequency figure is available yet — see Next Steps
+- **FSM encoding**: Vivado inferred and auto-encoded the controller's 3-state FSM (`ST_IDLE`, `ST_SETUP`, `ST_ENABLE`) using one-hot encoding
 
 Include a screenshot of your waveform or synthesized schematic if available:
 
 ```
-<img width="1027" height="578" alt="image" src="https://github.com/user-attachments/assets/421f7273-b0f0-45bf-82c5-9a3a7d275c3d" />
+<img width="1313" height="858" alt="wavefrorm png" src="https://github.com/user-attachments/assets/0d850732-8c71-4e2f-96a1-b4d732a839da" />
 
-<img width="1313" height="858" alt="wavefrorm png" src="https://github.com/user-attachments/assets/26d0a2b6-f1c8-458a-8630-3a975c273b40" />
+<img width="1920" height="1080" alt="schematic png" src="https://github.com/user-attachments/assets/21232c3f-cd46-488b-8581-db304dc3834d" />
 
 
 ```
@@ -103,9 +114,10 @@ interconnect design.
 
 ## Next Steps (optional, strengthens the project further)
 
+- Add timing constraints (XDC file with clock definition) and run timing analysis to report max clock frequency
+- Fix the synthesis warning on `addr_reg_reg`/`write_reg_reg` having set and reset at the same priority (can cause simulation/hardware mismatches) — worth revisiting the reset logic for these registers
 - Extend to support multiple APB slaves (2–4) with address-range decoding
 - Add a self-checking/randomized testbench (assertions or scoreboard) instead of purely directed tests
-- Run static timing analysis and report max clock frequency
 - Attempt FPGA implementation (bitstream generation) for on-board validation
 
 ## References
